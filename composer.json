@@ -9,7 +9,7 @@
         "php": "^8.2",
         "laravel/framework": "^12.0",
         "laravel/tinker": "^2.10.1",
-        "maatwebsite/excel": "^1.1"
+        "phpoffice/phpspreadsheet": "^5.4"
     },
     "require-dev": {
         "fakerphp/faker": "^1.23",
@@ -18,6 +18,8 @@
         "laravel/sail": "^1.41",
         "mockery/mockery": "^1.6",
         "nunomaduro/collision": "^8.6",
+        "nunomaduro/larastan": "*",
+        "phpstan/phpstan": "*",
         "phpunit/phpunit": "^11.5.3"
     },
     "autoload": {
@@ -66,7 +68,9 @@
         ],
         "pre-package-uninstall": [
             "Illuminate\\Foundation\\ComposerScripts::prePackageUninstall"
-        ]
+        ],
+        "phpstan": "vendor/bin/phpstan analyse --memory-limit=1G",
+        "lint:php": "composer phpstan"
     },
     "extra": {
         "laravel": {

@@ -144,6 +144,7 @@
                     </h2>
 
                     <p class="text-gray-600 text-sm leading-relaxed">
+                        Penyiapan bahan perumusan kebijakan teknis dan pembinaan kegiatan kajian perundang-undangan
                         
                         
                     </p>

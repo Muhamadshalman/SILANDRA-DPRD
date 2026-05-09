@@ -38,9 +38,15 @@ public function validasi($bagian, Request $request)
         });
     }
 
-    $laporans = $query->latest()->get();
+    // Statistik (gunakan clone untuk tidak mengubah query utama)
+    $total = (clone $query)->count();
+    $validated = (clone $query)->where('is_valid', true)->count();
+    $pending = (clone $query)->where('is_valid', false)->count();
 
-    return view('dashboard.validasi', compact('laporans', 'bagian', 'q'));
+    // Gunakan pagination agar view dapat menampilkan navigation dan dengan query string
+    $laporans = $query->latest()->paginate(15)->withQueryString();
+
+    return view('dashboard.validasi', compact('laporans', 'bagian', 'q', 'total', 'validated', 'pending'));
 }
 
 public function cetak($bagian, Request $request)

@@ -1,0 +1,20 @@
+#!/bin/sh
+# Simple pre-commit hook to block commiting common secret patterns
+# Install by running: git config core.hooksPath .githooks
+
+STAGED=$(git diff --cached --name-only --diff-filter=ACM)
+if [ -z "$STAGED" ]; then
+  exit 0
+fi
+
+PATTERNS='APP_KEY|AWS_SECRET|AWS_ACCESS_KEY_ID|BEGIN PRIVATE KEY|PRIVATE KEY|DB_PASSWORD|REDIS_PASSWORD|password='
+
+for file in $STAGED; do
+  if git show :"$file" | egrep -n -i "$PATTERNS" >/dev/null 2>&1; then
+    echo "ERROR: Possible secret found in staged file: $file"
+    echo "Please remove secrets from the file and use environment variables or a secret manager."
+    exit 1
+  fi
+done
+
+exit 0

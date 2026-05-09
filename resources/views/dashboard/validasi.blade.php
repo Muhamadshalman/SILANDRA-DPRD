@@ -44,11 +44,18 @@
           <p class="text-sm text-gray-500">Kelola dan validasi laporan yang masuk untuk bagian ini.</p>
         </div>
 
-        <div class="text-sm text-gray-600 flex gap-6">
-          <div>Total: <span class="font-medium text-gray-800">{{ $laporans->count() }}</span></div>
-          <div>Tervalidasi: <span class="font-medium text-green-600">{{ $laporans->where('is_valid', true)->count() }}</span></div>
-          <div>Belum: <span class="font-medium text-yellow-600">{{ $laporans->where('is_valid', false)->count() }}</span></div>
+        <div class="text-sm text-gray-600 flex gap-6 items-center">
+          <div>Total: <span class="font-medium text-gray-800">{{ $total ?? $laporans->total() ?? $laporans->count() }}</span></div>
+          <div>Tervalidasi: <span class="font-medium text-green-600">{{ $validated ?? $laporans->where('is_valid', true)->count() }}</span></div>
+          <div>Belum: <span class="font-medium text-yellow-600">{{ $pending ?? $laporans->where('is_valid', false)->count() }}</span></div>
+          <div class="ml-4">
+            <a href="{{ route('dashboard.cetak', $bagian) }}" class="inline-flex items-center gap-2 px-3 py-1 bg-white border rounded-md text-sm text-slate-700 hover:bg-gray-50 shadow-sm">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3"/></svg>
+              Export
+            </a>
+          </div>
         </div>
+
       </div>
 
       <div class="mt-4 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
@@ -79,7 +86,7 @@
           <table class="w-full text-sm min-w-[640px] divide-y">
             <thead class="bg-gray-50">
               <tr class="text-left text-gray-600">
-                <th class="py-3 px-4">Tanggal</th>
+                <th class="py-3 px-4">Tanggal Upload</th>
                 <th class="py-3 px-4">Kegiatan</th>
                 <th class="py-3 px-4">File</th>
                 <th class="py-3 px-4">Status</th>
@@ -89,7 +96,14 @@
             <tbody class="bg-white">
               @foreach($laporans as $lap)
                 <tr class="hover:bg-gray-50">
-                  <td class="py-3 px-4 align-top">{{ $lap->tanggal }}</td>
+                  <td class="py-3 px-4 align-top">
+                    @if($lap->created_at)
+                      <div class="font-medium">{{ $lap->created_at->format('d M Y') }} <span class="text-xs text-gray-500">{{ now(config('app.timezone'))->format('H:i') }}</span></div>
+                      <div class="text-xs text-gray-400">{{ $lap->created_at->diffForHumans() }}</div>
+                    @else
+                      -
+                    @endif
+                  </td>
                   <td class="py-3 px-4 align-top">{{ $lap->kegiatan }}
                     @if($lap->uraian_kegiatan)
                       <div class="text-xs text-gray-400 mt-1">{{ Str::limit($lap->uraian_kegiatan, 100) }}</div>
@@ -125,6 +139,13 @@
           </table>
         </div>
 
+        <!-- Pagination -->
+        <div class="mt-4 flex items-center justify-between">
+          <div class="text-sm text-gray-600">Menampilkan <span class="font-medium">{{ $laporans->firstItem() ?? 0 }}</span> – <span class="font-medium">{{ $laporans->lastItem() ?? $laporans->count() }}</span> dari <span class="font-medium">{{ $total ?? $laporans->total() ?? $laporans->count() }}</span></div>
+          <div class="">
+            {{ $laporans->withQueryString()->links() }}
+          </div>
+        </div>
 
       @endif
     </div>
